@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MK6 Mortar Elevation Calculator</title>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #000000;
+            --input-bg: #f0f0f0;
+            --button-bg: #000000;
+            --button-text: #ffffff;
+        }
+        
+        [data-theme="dark"] {
+            --bg-color: #1e1e1e;
+            --text-color: #ffffff;
+            --input-bg: #333333;
+            --button-bg: #ffffff;
+            --button-text: #000000;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        input {
+            margin: 10px;
+            padding: 10px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            background-color: var(--input-bg);
+            color: var(--text-color);
+        }
+        .toggle-theme {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 24px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .nuclear-icon {
+            width: 100px;
+            height: auto;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <span class="toggle-theme" onclick="toggleTheme()">☀️</span>
+    <div class="container">
+        <img src="https://clipart-library.com/8300/1931/nuclear-explosion-clipart-xl.png" alt="Nuclear Explosion" class="nuclear-icon" onclick="playBoom()">
+        <h2>MK6 Mortar Elevation Calculator</h2>
+        <label for="distance">Distance to Target (m):</label>
+        <input type="number" id="distance" placeholder="Enter distance" required>
+        <p>High-Angle Elevation: <span id="highAngle">-</span>°</p>
+    </div>
+
+    <audio id="boomSound" src="https://cdn.uwupad.me/19029.mp3"></audio>
+
+    <script>
+        function toDegrees(rad) {
+            return rad * 180 / Math.PI;
+        }
+
+        function calculateElevation() {
+            let g = 9.80665;
+            let v = 70; // Example velocity for MK6 Mortar
+            let x = parseFloat(document.getElementById("distance").value);
+            let y = 0; // Assuming flat ground for simplicity
+
+            if (isNaN(x) || x <= 0) {
+                document.getElementById("highAngle").innerText = "-";
+                return;
+            }
+
+            let v2 = v * v;
+            let v4 = v2 * v2;
+            let x2 = x * x;
+
+            let sqrtVal = v4 - g * ((g * x2) + (2 * y * v2));
+            if (sqrtVal < 0) {
+                document.getElementById("highAngle").innerText = "No solution";
+                return;
+            }
+
+            let highAngle = Math.atan((v2 + Math.sqrt(sqrtVal)) / (g * x));
+            document.getElementById("highAngle").innerText = toDegrees(highAngle).toFixed(2);
+        }
+
+        document.getElementById("distance").addEventListener("input", calculateElevation);
+
+        function toggleTheme() {
+            let body = document.body;
+            let currentTheme = body.getAttribute("data-theme");
+            let newTheme = currentTheme === "light" ? "dark" : "light";
+            body.setAttribute("data-theme", newTheme);
+            document.querySelector(".toggle-theme").textContent = newTheme === "light" ? "☀️" : "🌙";
+        }
+
+        function playBoom() {
+            document.getElementById("boomSound").play();
+        }
+    </script>
+</body>
+</html>
